@@ -38,3 +38,8 @@
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
+
+.contentWide {
+  max-width: none;
+  padding: 0;
+}

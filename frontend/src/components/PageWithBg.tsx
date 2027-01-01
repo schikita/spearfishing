@@ -8,9 +8,11 @@ interface PageWithBgProps {
   blur?: boolean;
   /** Prioritize LCP background (homepage). */
   priority?: boolean;
+  /** Drop the 1200px content cap so the page can use the full window width. */
+  wide?: boolean;
 }
 
-export default function PageWithBg({ pageKey, children, blur, priority }: PageWithBgProps) {
+export default function PageWithBg({ pageKey, children, blur, priority, wide }: PageWithBgProps) {
   const [bgUrl, setBgUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export default function PageWithBg({ pageKey, children, blur, priority }: PageWi
         </picture>
       )}
       {bgUrl && <div className={styles.overlay} aria-hidden />}
-      <div className={`${styles.content} ${blur ? styles.contentBlur : ''}`}>{children}</div>
+      <div className={`${styles.content} ${blur ? styles.contentBlur : ''} ${wide ? styles.contentWide : ''}`}>{children}</div>
     </div>
   );
 }

@@ -96,11 +96,16 @@ function FitBounds({ points }: { points: [number, number][] }) {
 function MapResizeOnFullscreen() {
   const map = useMap();
   useEffect(() => {
-    const onFullscreenChange = () => {
+    const refresh = () => {
       setTimeout(() => map.invalidateSize(), 100);
     };
-    document.addEventListener('fullscreenchange', onFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+    refresh();
+    document.addEventListener('fullscreenchange', refresh);
+    window.addEventListener('resize', refresh);
+    return () => {
+      document.removeEventListener('fullscreenchange', refresh);
+      window.removeEventListener('resize', refresh);
+    };
   }, [map]);
   return null;
 }
@@ -277,7 +282,7 @@ export default function MapPage() {
   const regionNames = Object.keys(byRegion).sort((a, b) => a.localeCompare(b, 'ru'));
 
   return (
-    <PageWithBg pageKey="map">
+    <PageWithBg pageKey="map" wide>
     <SeoHead
       title="Карта водоёмов"
       description="Интерактивная карта водоёмов Беларуси, где разрешена подводная охота. Построение маршрута от вашего местоположения."
@@ -289,54 +294,66 @@ export default function MapPage() {
     />
     <div className={styles.page}>
     <div className={styles.wrap} style={{ position: 'relative' }}>
+      <div className={styles.workspace}>
+      <aside className={styles.sidebar}>
       <Breadcrumbs items={[{ name: 'Главная', to: '/' }, { name: 'Карта' }]} />
       <h1>Карта водоёмов</h1>
       <p className={styles.subtitle}>
-        Водоёмы, где разрешена подводная охота. Выберите дату и водоём: сводка покажет перечень, путёвку, ямы и погоду. Это не разрешение на охоту.
+        Выберите дату и водоём: сводка покажет перечень, путёвку, ямы и погоду. Это не разрешение на охоту.
       </p>
       <div className={styles.toolbar}>
         <label>
-          Дата выезда{' '}
+          Дата выезда
           <input type="date" value={tripDate} onChange={(e) => setTripDate(e.target.value)} />
         </label>
-        <select value={regionFilter} onChange={(e) => setRegionFilter(e.target.value)} aria-label="Область">
-          <option value="all">Все области</option>
-          {allRegions.map((region) => (
-            <option key={region} value={region}>{region}</option>
-          ))}
-        </select>
-        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Тип водоёма">
-          <option value="all">Все типы</option>
-          <option value="lake">Озеро</option>
-          <option value="reservoir">Водохранилище</option>
-          <option value="river">Река</option>
-          <option value="quarry">Карьер</option>
-          <option value="pond">Пруд</option>
-          <option value="unknown">Тип не указан</option>
-        </select>
-        <select value={turbidityFilter} onChange={(e) => setTurbidityFilter(e.target.value)} aria-label="Мутность">
-          <option value="all">Любая мутность</option>
-          <option value="low">Низкая</option>
-          <option value="medium">Средняя</option>
-          <option value="high">Высокая</option>
-          <option value="missing">Нет данных</option>
-        </select>
-        <select value={roadFilter} onChange={(e) => setRoadFilter(e.target.value)} aria-label="Дорога">
-          <option value="all">Любая дорога</option>
-          <option value="ok">Проезд ок</option>
-          <option value="risky">Рискован</option>
-          <option value="only_4x4">Только внедорожник</option>
-          <option value="likely_closed">Скорее закрыто</option>
-          <option value="unknown">Нет данных</option>
-        </select>
         <label>
+          Область
+          <select value={regionFilter} onChange={(e) => setRegionFilter(e.target.value)} aria-label="Область">
+            <option value="all">Все области</option>
+            {allRegions.map((region) => (
+              <option key={region} value={region}>{region}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Тип водоёма
+          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Тип водоёма">
+            <option value="all">Все типы</option>
+            <option value="lake">Озеро</option>
+            <option value="reservoir">Водохранилище</option>
+            <option value="river">Река</option>
+            <option value="quarry">Карьер</option>
+            <option value="pond">Пруд</option>
+            <option value="unknown">Тип не указан</option>
+          </select>
+        </label>
+        <label>
+          Мутность
+          <select value={turbidityFilter} onChange={(e) => setTurbidityFilter(e.target.value)} aria-label="Мутность">
+            <option value="all">Любая мутность</option>
+            <option value="low">Низкая</option>
+            <option value="medium">Средняя</option>
+            <option value="high">Высокая</option>
+            <option value="missing">Нет данных</option>
+          </select>
+        </label>
+        <label>
+          Дорога
+          <select value={roadFilter} onChange={(e) => setRoadFilter(e.target.value)} aria-label="Дорога">
+            <option value="all">Любая дорога</option>
+            <option value="ok">Проезд ок</option>
+            <option value="risky">Рискован</option>
+            <option value="only_4x4">Только внедорожник</option>
+            <option value="likely_closed">Скорее закрыто</option>
+            <option value="unknown">Нет данных</option>
+          </select>
+        </label>
+        <label className={styles.check}>
           <input type="checkbox" checked={hidePits} onChange={(e) => setHidePits(e.target.checked)} /> скрыть водоёмы с ямами
         </label>
-        <label><input type="checkbox" checked={showWaters} onChange={(e) => setShowWaters(e.target.checked)} /> водоёмы</label>
-        <label><input type="checkbox" checked={showPits} onChange={(e) => setShowPits(e.target.checked)} /> ямы</label>
-        <label><input type="checkbox" checked={showReports} onChange={(e) => setShowReports(e.target.checked)} /> свежие отчёты</label>
-      </div>
-      <div className={styles.toolbar}>
+        <label className={styles.check}><input type="checkbox" checked={showWaters} onChange={(e) => setShowWaters(e.target.checked)} /> водоёмы</label>
+        <label className={styles.check}><input type="checkbox" checked={showPits} onChange={(e) => setShowPits(e.target.checked)} /> ямы</label>
+        <label className={styles.check}><input type="checkbox" checked={showReports} onChange={(e) => setShowReports(e.target.checked)} /> свежие отчёты</label>
         <button type="button" onClick={requestLocation} className={styles.btn}>
           📍 Моё местоположение
         </button>
@@ -349,6 +366,7 @@ export default function MapPage() {
           </button>
         )}
       </div>
+      </aside>
       <div className={styles.mapWrap} ref={mapWrapRef}>
         {selectedWater && (routeCoords.length > 0 || routeLoading) && (
           <>
@@ -646,6 +664,7 @@ export default function MapPage() {
             <FitBounds points={fitPoints} />
           )}
         </MapContainer>
+      </div>
       </div>
       {loading && <div className={styles.loadingOverlay}>Загрузка водоёмов…</div>}
     </div>
