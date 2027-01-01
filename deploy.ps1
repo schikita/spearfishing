@@ -77,6 +77,7 @@ if [ "$map" != "200" ]; then
 fi
 '@
 
+$remote = $remote -replace "`r", ""
 $b64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($remote))
 ssh -t root@185.244.50.22 ("echo " + $b64 + " | base64 -d | bash")
 if ($LASTEXITCODE -ne 0) { throw "Выкладка на сервер завершилась с кодом $LASTEXITCODE" }
