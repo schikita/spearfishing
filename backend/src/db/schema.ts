@@ -29,6 +29,10 @@ export const waterBodies = sqliteTable('water_bodies', {
   roadNote: text('road_note'),
   baselineVisibilityM: text('baseline_visibility_m'),
   countryCode: text('country_code').notNull().default('BY'),
+  fishSpecies: text('fish_species'),
+  fishSourceTitle: text('fish_source_title'),
+  fishSourceUrl: text('fish_source_url'),
+  fishNote: text('fish_note'),
 });
 
 export const referenceSections = sqliteTable('reference_sections', {
@@ -134,6 +138,7 @@ export const winteringPits = sqliteTable('wintering_pits', {
   waterBodyId: integer('water_body_id'),
   name: text('name').notNull(),
   region: text('region'),
+  district: text('district'),
   waterBodyNameRaw: text('water_body_name_raw'),
   geometry: text('geometry'),
   radiusM: text('radius_m'),

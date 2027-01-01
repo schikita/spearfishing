@@ -20,6 +20,7 @@ WORKDIR /app
 COPY backend/package*.json ./
 RUN npm ci --omit=dev
 COPY --from=backend-build /app/dist ./dist
+COPY --from=backend-build /app/data ./seed
 COPY --from=frontend /app/frontend/dist ./public
 ENV NODE_ENV=production
 EXPOSE 3000

@@ -6,6 +6,11 @@ const SQLITE_ALTERS = [
   'ALTER TABLE water_bodies ADD COLUMN road_note TEXT',
   'ALTER TABLE water_bodies ADD COLUMN baseline_visibility_m TEXT',
   "ALTER TABLE water_bodies ADD COLUMN country_code TEXT NOT NULL DEFAULT 'BY'",
+  'ALTER TABLE water_bodies ADD COLUMN fish_species TEXT',
+  'ALTER TABLE water_bodies ADD COLUMN fish_source_title TEXT',
+  'ALTER TABLE water_bodies ADD COLUMN fish_source_url TEXT',
+  'ALTER TABLE water_bodies ADD COLUMN fish_note TEXT',
+  'ALTER TABLE wintering_pits ADD COLUMN district TEXT',
 ];
 
 const SQLITE_TABLES = `
@@ -138,6 +143,11 @@ export const POSTGRES_TRIP_SQL = `
   ALTER TABLE water_bodies ADD COLUMN IF NOT EXISTS road_note TEXT;
   ALTER TABLE water_bodies ADD COLUMN IF NOT EXISTS baseline_visibility_m TEXT;
   ALTER TABLE water_bodies ADD COLUMN IF NOT EXISTS country_code TEXT NOT NULL DEFAULT 'BY';
+  ALTER TABLE water_bodies ADD COLUMN IF NOT EXISTS fish_species TEXT;
+  ALTER TABLE water_bodies ADD COLUMN IF NOT EXISTS fish_source_title TEXT;
+  ALTER TABLE water_bodies ADD COLUMN IF NOT EXISTS fish_source_url TEXT;
+  ALTER TABLE water_bodies ADD COLUMN IF NOT EXISTS fish_note TEXT;
+  ALTER TABLE wintering_pits ADD COLUMN IF NOT EXISTS district TEXT;
   ALTER TABLE page_settings ADD COLUMN IF NOT EXISTS phone TEXT;
   ALTER TABLE page_settings ADD COLUMN IF NOT EXISTS email TEXT;
   CREATE TABLE IF NOT EXISTS subscriptions (

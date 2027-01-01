@@ -10,6 +10,16 @@ import { nextWeekendISO } from '../tripDate';
 import { breadcrumbList } from '../seo/jsonLd';
 import styles from './WaterBodyPage.module.css';
 
+function fishList(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function WaterBodyPage() {
   const { id } = useParams<{ id: string }>();
   const [wb, setWb] = useState<WaterBody | null>(null);
@@ -98,6 +108,27 @@ export default function WaterBodyPage() {
             <p>{wb.permitInfo}</p>
           </div>
         )}
+        <div className={styles.section}>
+          <h2>Рыба</h2>
+          {fishList(wb.fishSpecies).length > 0 ? (
+            <>
+              <p>{fishList(wb.fishSpecies).join(', ')}.</p>
+              {wb.fishNote && <p>{wb.fishNote}</p>}
+              {wb.fishSourceTitle && (
+                <p>
+                  Источник:{' '}
+                  {wb.fishSourceUrl ? (
+                    <a href={wb.fishSourceUrl} target="_blank" rel="noreferrer">{wb.fishSourceTitle}</a>
+                  ) : (
+                    wb.fishSourceTitle
+                  )}
+                </p>
+              )}
+            </>
+          ) : (
+            <p>Сведения о видах рыб для этого водоёма не найдены.</p>
+          )}
+        </div>
         <Link to="/contacts" className={styles.link}>Организации, выдающие разрешения →</Link>
         <Link to="/map" className={styles.btn}>
           Построить маршрут

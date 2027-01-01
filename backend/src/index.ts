@@ -3,6 +3,7 @@ import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { initDb } from './db/index.js';
+import { seedReferenceData } from './db/seed-reference-data.js';
 import authRoutes from './routes/auth.js';
 import publicRoutes from './routes/public.js';
 import tripRoutes from './routes/trip.js';
@@ -207,6 +208,7 @@ export { app };
 
 export const ready = (async () => {
   await Promise.resolve(initDb());
+  await seedReferenceData();
   if (!process.env.VERCEL) {
     app.listen(PORT, () => console.log('Server on http://localhost:' + PORT));
   }

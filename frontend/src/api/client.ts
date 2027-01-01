@@ -249,6 +249,10 @@ export interface WaterBody {
   roadNote?: string | null;
   baselineVisibilityM?: string | null;
   countryCode?: string;
+  fishSpecies?: string | null;
+  fishSourceTitle?: string | null;
+  fishSourceUrl?: string | null;
+  fishNote?: string | null;
   tripHint?: TripHint;
   disclaimer?: string;
 }

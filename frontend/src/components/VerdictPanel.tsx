@@ -132,7 +132,7 @@ export default function VerdictPanel({
         {data.winteringPits.items.map((pit) => (
           <p key={pit.id}>
             {pit.name}. Запрет: {pit.banPeriod}.
-            {pit.boundariesUncertain ? ' Границы уточняются.' : ''}
+            {pit.notes ? ` ${pit.notes}` : pit.boundariesUncertain ? ' Контур берега в постановлении не задан.' : ''}
             {pit.contourMissing ? ' Контур не нанесён.' : ''}
             {pit.sourceTitle ? ` Источник: ${pit.sourceTitle}.` : ''}
             {pit.sourceDate ? ` ${pit.sourceDate}.` : ''}

@@ -5,6 +5,7 @@ export interface PitRow {
   waterBodyId: number | null;
   name: string;
   region: string | null;
+  district?: string | null;
   waterBodyNameRaw: string | null;
   geometry: string | null;
   radiusM: string | null;
@@ -35,9 +36,30 @@ export function pitActiveOn(pit: Pick<PitRow, 'status' | 'isYearRound' | 'banFro
   return true;
 }
 
+const MONTHS: Record<string, string> = {
+  '01': 'января',
+  '02': 'февраля',
+  '03': 'марта',
+  '04': 'апреля',
+  '05': 'мая',
+  '06': 'июня',
+  '07': 'июля',
+  '08': 'августа',
+  '09': 'сентября',
+  '10': 'октября',
+  '11': 'ноября',
+  '12': 'декабря',
+};
+
+function formatMonthDay(value: string): string {
+  const match = value.match(/^(\d{2})-(\d{2})$/);
+  if (!match || !MONTHS[match[1]]) return value;
+  return `${Number(match[2])} ${MONTHS[match[1]]}`;
+}
+
 export function banPeriodLabel(pit: Pick<PitRow, 'isYearRound' | 'banFrom' | 'banTo'>): string {
   if (pit.isYearRound === 1) return 'круглый год';
-  if (pit.banFrom && pit.banTo) return `${pit.banFrom} — ${pit.banTo}`;
+  if (pit.banFrom && pit.banTo) return `с ${formatMonthDay(pit.banFrom)} по ${formatMonthDay(pit.banTo)}`;
   if (pit.banFrom || pit.banTo) return pit.banFrom || pit.banTo || 'период не указан';
   return 'период не указан';
 }
@@ -50,9 +72,34 @@ function norm(value: string | null | undefined): string {
   return (value || '')
     .toLowerCase()
     .replace(/ё/g, 'е')
+    .replace(/область/g, ' ')
+    .replace(/район/g, ' ')
     .replace(/[^a-zа-я0-9]+/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function waterStem(value: string | null | undefined): string {
+  return norm(value)
+    .replace(/^участок /, '')
+    .replace(/^(река|реки|озеро|озера|водохранилище|водохранилища|канал|канала) /, '')
+    .replace(/с прилегающими.*$/, '')
+    .trim();
+}
+
+function namesMatch(siteName: string | null | undefined, pitWater: string | null | undefined): boolean {
+  const site = waterStem(siteName);
+  const pit = waterStem(pitWater);
+  if (!site || !pit) return false;
+  return site === pit || site.startsWith(`${pit} `) || pit.startsWith(`${site} `);
+}
+
+function districtsMatch(siteDistrict: string | null | undefined, pitDistrict: string | null | undefined, siteName: string | null | undefined): boolean {
+  const pit = norm(pitDistrict);
+  if (!pit) return true;
+  const site = norm(siteDistrict);
+  if (site && (site === pit || pit.includes(site) || site.includes(pit))) return true;
+  return norm(siteName).includes(pit);
 }
 
 function radiusOf(pit: PitRow): number | null {
@@ -92,16 +139,16 @@ export function toHit(pit: PitRow): PitHit {
   };
 }
 
-export function pitsForWater(water: { id: number; name: string; nameRu?: string | null; region: string; geometry?: string | null }, pits: PitRow[], dateISO: string): PitHit[] {
+export function pitsForWater(water: { id: number; name: string; nameRu?: string | null; region: string; district?: string | null; geometry?: string | null }, pits: PitRow[], dateISO: string): PitHit[] {
   const active = pits.filter((p) => pitActiveOn(p, dateISO));
-  const names = new Set([norm(water.name), norm(water.nameRu)]);
   const waterGeom = parseGeom(water.geometry);
   const hits: PitHit[] = [];
   for (const pit of active) {
     const linkedById = pit.waterBodyId != null && pit.waterBodyId === water.id;
     const linkedByName =
       norm(pit.region) === norm(water.region) &&
-      (names.has(norm(pit.waterBodyNameRaw)) || names.has(norm(pit.name)));
+      (namesMatch(water.name, pit.waterBodyNameRaw) || namesMatch(water.nameRu, pit.waterBodyNameRaw)) &&
+      districtsMatch(water.district, pit.district, water.name);
     let linkedByGeom = false;
     const pitGeom = parseGeom(pit.geometry);
     if (waterGeom && pitGeom) {
